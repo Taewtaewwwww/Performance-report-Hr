@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="am-data.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f0ec;font-family:Archivo,system-ui,sans-serif;color:#16181d}
+  a{text-decoration:none}
+  .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  input,select,button{font-family:Archivo,sans-serif}
+</style>
+</helmet>
+
+<header style="height:60px;background:#fff;border-bottom:1px solid rgba(0,0,0,.09);display:flex;align-items:center;gap:22px;padding:0 26px;position:sticky;top:0;z-index:10">
+  <img src="assets/am-logo.png" alt="ActiveMedia" style="height:24px;width:auto;display:block"/>
+  <nav style="display:flex;gap:2px">
+    <a href="Dashboard.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Dashboard</a>
+    <a href="Attendance.dc.html" style="padding:8px 13px;border-radius:8px;font:600 13px Archivo,sans-serif;color:#16181d;background:#f1f0ec">Team Report</a>
+    <a href="Profile.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Employee Profile</a>
+    <a href="DataEntry.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Data Entry</a>
+  </nav>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:9px">
+    <span style="font-size:12px;color:#8b8f98;font-weight:500">Month</span>
+    <select value="{{ m }}" onChange="{{ onMonth }}" style="padding:8px 12px;border:1px solid rgba(0,0,0,.14);border-radius:9px;font-size:12.5px;font-weight:600;color:#16181d;background:#fff">
+      <sc-for list="{{ months }}" as="o" hint-placeholder-count="6"><option value="{{ o.i }}">{{ o.label }}</option></sc-for>
+    </select>
+  </div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:26px 26px 60px">
+  <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.02em">Team attendance report</h1>
+  <div style="font-size:13px;color:#8b8f98;margin-bottom:16px">{{ month }} · attendance, leave &amp; punctuality by team</div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6"><button onClick="{{ c.open }}" style="{{ c.style }}"><span style="width:8px;height:8px;border-radius:3px;background:{{ c.color }}"></span>{{ c.name }}<span class="num" style="opacity:.55;font-size:11px">{{ c.count }}</span></button></sc-for>
+  </div>
+
+  <!-- team header + status -->
+  <div style="display:flex;align-items:center;gap:14px;border:1px solid rgba(0,0,0,.08);border-left:5px solid {{ team.color }};border-radius:13px;padding:16px 20px;background:#fff;margin-bottom:14px">
+    <div><div style="font-size:18px;font-weight:700;letter-spacing:-.01em">{{ team.name }} team</div><div style="font-size:12.5px;color:#8b8f98">Lead: {{ team.head }} · {{ team.count }} people · {{ month }}</div></div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:16px">
+      <div style="text-align:right"><div class="num" style="font-size:26px;font-weight:700;letter-spacing:-.02em">{{ team.att }}<span style="font-size:13px;color:#a9adb5">%</span></div><div style="font-size:11px;color:#8b8f98;font-weight:500">team attendance</div></div>
+      <span style="font-size:12px;font-weight:600;color:{{ team.statusColor }};background:{{ team.statusBg }};padding:7px 13px;border-radius:999px;white-space:nowrap">{{ team.statusLabel }}</span>
+    </div>
+  </div>
+
+  <!-- summary strip -->
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px">
+    <sc-for list="{{ summary }}" as="s" hint-placeholder-count="7">
+    <div style="border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:13px 14px;background:#fff;border-top:3px solid {{ s.accent }}">
+      <div style="font-size:10.5px;font-weight:600;color:#8b8f98;text-transform:uppercase;letter-spacing:.03em">{{ s.k }}</div>
+      <div class="num" style="font-size:22px;font-weight:600;margin-top:6px">{{ s.value }}<span style="font-size:11px;color:#a9adb5">{{ s.unit }}</span></div>
+    </div>
+    </sc-for>
+  </div>
+
+  <!-- per-person table -->
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;overflow:hidden;background:#fff">
+    <div style="display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid rgba(0,0,0,.07)">
+      <span style="font-size:14px;font-weight:700">Team members</span>
+      <span style="font-size:11.5px;color:#a9adb5">click a row to open the full profile</span>
+      <span style="margin-left:auto;font-size:11px;color:#8b8f98">Sorted by attendance · lowest first</span>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(190px,1.7fr) 66px 58px 66px 58px 58px 58px 66px 128px;gap:8px;padding:10px 18px;background:#f7f7f5;border-bottom:1px solid rgba(0,0,0,.07);font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#9a9ea6;text-transform:uppercase">
+      <div>Employee</div><div style="text-align:right">Att %</div><div style="text-align:right">Late</div><div style="text-align:right">Absent</div><div style="text-align:right">Vac</div><div style="text-align:right">Pers</div><div style="text-align:right">Sick</div><div style="text-align:right">Bal</div><div style="padding-left:14px">Status</div>
+    </div>
+    <sc-for list="{{ members }}" as="e" hint-placeholder-count="8">
+    <div onClick="{{ e.open }}" style="display:grid;grid-template-columns:minmax(190px,1.7fr) 66px 58px 66px 58px 58px 58px 66px 128px;gap:8px;padding:10px 18px;border-bottom:1px solid rgba(0,0,0,.05);align-items:center;cursor:pointer;background:{{ e.rowBg }}">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:30px;height:30px;border-radius:9px;background:{{ e.color }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none">{{ e.initials }}</div><div style="min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.name }}</div><div style="font-size:10.5px;color:#a9adb5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.role }}</div></div></div>
+      <div class="num" style="text-align:right;font-size:13px;font-weight:600;color:{{ e.attColor }}">{{ e.att }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;color:{{ e.lateColor }}">{{ e.late }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;color:{{ e.absColor }}">{{ e.abs }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;color:#5b6270">{{ e.vac }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;color:#5b6270">{{ e.per }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;color:#5b6270">{{ e.sick }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px;font-weight:600">{{ e.bal }}</div>
+      <div style="padding-left:14px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:{{ e.stColor }}"><span style="width:7px;height:7px;border-radius:50%;background:{{ e.stColor }}"></span>{{ e.stLabel }}</span></div>
+    </div>
+    </sc-for>
+    <div style="display:grid;grid-template-columns:minmax(190px,1.7fr) 66px 58px 66px 58px 58px 58px 66px 128px;gap:8px;padding:11px 18px;background:#fafaf8;align-items:center;font-weight:700">
+      <div style="font-size:12px;color:#5b6270">Team total</div>
+      <div class="num" style="text-align:right;font-size:13px">{{ team.att }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.late }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.abs }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.vac }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.per }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.sick }}</div>
+      <div class="num" style="text-align:right;font-size:12.5px">{{ tot.bal }}</div>
+      <div></div>
+    </div>
+  </div>
+
+  <!-- compare vs other teams -->
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;padding:16px 20px;margin-top:14px;background:#fff">
+    <div style="font-size:13px;font-weight:700;margin-bottom:14px">How {{ team.name }} compares to other teams</div>
+    <sc-for list="{{ compare }}" as="r" hint-placeholder-count="6">
+    <div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px"><span style="color:#5b6270;font-weight:{{ r.selWeight }}">{{ r.name }}</span><span class="num" style="font-weight:600">{{ r.att }}%</span></div><div style="height:7px;background:rgba(0,0,0,.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:{{ r.attPct }};background:{{ r.barColor }};border-radius:4px"></div></div></div>
+    </sc-for>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { m:5, dept:null, ready:false };
+  componentDidMount(){ this._boot(); }
+  _boot(){ if(window.AMData){ this.setState({ready:true, m:window.AMData.getMonth()}); } else { setTimeout(()=>this._boot(),30); } }
+  setMonth(i){ window.AMData.setMonth(i); this.setState({m:i}); }
+  openEmp(id){ window.AMData.setEmp(id); window.location.href='Profile.dc.html'; }
+  chipStyle(active,color){ const b={display:'inline-flex',alignItems:'center',gap:'7px',padding:'8px 14px',borderRadius:'999px',font:'600 12.5px Archivo,sans-serif',cursor:'pointer'};
+    return active?{...b,border:'1.5px solid '+color,background:'#fff',color:'#16181d'}:{...b,border:'1px solid rgba(0,0,0,.12)',background:'transparent',color:'#8b8680'}; }
+  renderVals(){
+    const A=window.AMData; if(!A) return {};
+    const ds=A.load(), m=this.state.m;
+    const der=A.derive(ds), depts=der.depts;
+    const dsel=this.state.dept||(depts[0]&&depts[0].name)||'';
+    const dd=depts.find(d=>d.name===dsel)||depts[0]||{name:'',head:'',color:'#64748b',count:0,att:[0]};
+    const st=A.statusOf(dd.att[m]||0);
+    const flats=A.employeesFor(ds,m).filter(e=>e.dept===dsel).sort((a,b)=>a.att-b.att);
+    const tot=flats.reduce((t,e)=>({late:t.late+e.late,abs:t.abs+e.abs,vac:t.vac+e.vac,per:t.per+e.per,sick:t.sick+e.sick,bal:t.bal+e.bal}),{late:0,abs:0,vac:0,per:0,sick:0,bal:0});
+    const avgBal=flats.length?(tot.bal/flats.length):0;
+    const members=flats.map(e=>{const est=A.statusOf(e.att);
+      return {name:e.name+(e.nick?' ('+e.nick+')':''), role:e.role, color:e.deptColor, initials:e.initials,
+        att:e.att.toFixed(1), late:e.late, abs:e.abs, vac:e.vac, per:e.per, sick:e.sick, bal:e.bal.toFixed(1),
+        attColor:est==='issue'?A.sColor('issue'):'#16181d',
+        lateColor:e.late>=4?A.sColor('watch'):'#5b6270', absColor:e.abs>=2?A.sColor('issue'):'#5b6270',
+        stColor:A.sColor(est), stLabel:A.sLabel(est), rowBg:est==='issue'?'#fdf6f5':'transparent',
+        open:()=>this.openEmp(e.id)};});
+    const summary=[
+      {k:'Headcount',value:dd.count,unit:'',accent:dd.color},
+      {k:'Attendance',value:(dd.att[m]||0).toFixed(1),unit:'%',accent:'#2f5fe0'},
+      {k:'Late',value:tot.late,unit:'',accent:'#d97706'},
+      {k:'Absent',value:tot.abs,unit:'',accent:'#dc2626'},
+      {k:'Vacation',value:tot.vac,unit:' d',accent:'#0e9f8f'},
+      {k:'Personal',value:tot.per,unit:' d',accent:'#a855f7'},
+      {k:'Sick',value:tot.sick,unit:' d',accent:'#e5533c'} ];
+    const compare=depts.map(d=>{const pct=Math.max(4,Math.min(100,((d.att[m]||0)-85)/15*100));const sel=d.name===dsel;
+      return {name:d.name,att:(d.att[m]||0).toFixed(1),attPct:pct.toFixed(1)+'%',selWeight:sel?'700':'500',barColor:sel?dd.color:'rgba(120,120,130,.4)'};})
+      .sort((a,b)=>parseFloat(b.att)-parseFloat(a.att));
+    const chips=depts.map(d=>({name:d.name,color:d.color,count:d.count,style:this.chipStyle(d.name===dsel,d.color),open:()=>this.setState({dept:d.name})}));
+    return {
+      m, month:A.MONTHS[m], months:A.MONTHS.map((label,i)=>({i,label})), onMonth:(e)=>this.setMonth(+e.target.value),
+      chips,
+      team:{name:dd.name,head:dd.head,count:dd.count,color:dd.color,att:(dd.att[m]||0).toFixed(1),statusColor:A.sColor(st),statusBg:A.sBg(st),statusLabel:A.sLabel(st)},
+      summary, members, compare,
+      tot:{late:tot.late,abs:tot.abs,vac:tot.vac,per:tot.per,sick:tot.sick,bal:avgBal.toFixed(1)}
+    };
+  }
+}
+</script>
+</body>
+</html>

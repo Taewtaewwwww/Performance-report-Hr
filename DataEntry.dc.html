@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="am-data.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f0ec;font-family:Archivo,system-ui,sans-serif;color:#16181d}
+  a{text-decoration:none}
+  .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  input,select,button{font-family:Archivo,sans-serif}
+</style>
+</helmet>
+
+<header style="height:60px;background:#fff;border-bottom:1px solid rgba(0,0,0,.09);display:flex;align-items:center;gap:22px;padding:0 26px;position:sticky;top:0;z-index:10">
+  <img src="assets/am-logo.png" alt="ActiveMedia" style="height:24px;width:auto;display:block"/>
+  <nav style="display:flex;gap:2px">
+    <a href="Dashboard.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Dashboard</a>
+    <a href="Attendance.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Team Report</a>
+    <a href="Profile.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Employee Profile</a>
+    <a href="DataEntry.dc.html" style="padding:8px 13px;border-radius:8px;font:600 13px Archivo,sans-serif;color:#16181d;background:#f1f0ec">Data Entry</a>
+  </nav>
+  <sc-if value="{{ unlocked }}" hint-placeholder-val="{{ false }}">
+  <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+    <span style="font-size:12px;color:#8b8f98;font-weight:500">Month</span>
+    <select value="{{ monthIdx }}" onChange="{{ onMonth }}" style="padding:8px 12px;border:1px solid rgba(0,0,0,.14);border-radius:9px;font-size:12.5px;font-weight:600;color:#16181d;background:#fff">
+      <sc-for list="{{ months }}" as="o" hint-placeholder-count="6"><option value="{{ o.i }}">{{ o.label }}</option></sc-for>
+    </select>
+    <button onClick="{{ add }}" style="padding:8px 13px;border:1px solid rgba(0,0,0,.16);border-radius:9px;background:#fff;font:600 12.5px Archivo,sans-serif;color:#16181d;cursor:pointer">+ Employee</button>
+    <button onClick="{{ reset }}" style="padding:8px 13px;border:1px solid rgba(0,0,0,.16);border-radius:9px;background:#fff;font:600 12.5px Archivo,sans-serif;color:#8b8f98;cursor:pointer">Reset sample</button>
+    <button onClick="{{ save }}" style="padding:8px 18px;border:none;border-radius:9px;background:#2f5fe0;font:700 12.5px Archivo,sans-serif;color:#fff;cursor:pointer">Save</button>
+    <button onClick="{{ lock }}" title="Lock data entry" style="padding:8px 12px;border:1px solid rgba(0,0,0,.16);border-radius:9px;background:#fff;font:600 12.5px Archivo,sans-serif;color:#8b8f98;cursor:pointer">🔒</button>
+  </div>
+  </sc-if>
+</header>
+
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+<main style="max-width:420px;margin:0 auto;padding:70px 22px 60px">
+  <div style="border:1px solid rgba(0,0,0,.09);border-radius:16px;padding:34px 30px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.06);text-align:center">
+    <div style="width:56px;height:56px;border-radius:16px;background:#f1f0ec;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto">🔒</div>
+    <div style="font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:16px">Data entry is locked</div>
+    <div style="font-size:13px;color:#8b8f98;margin-top:5px;line-height:1.5">This screen edits the shared source for every dashboard.<br/>Enter the PIN to make changes.</div>
+    <input type="password" inputmode="numeric" value="{{ pin }}" onInput="{{ onPin }}" onKeyDown="{{ onPinKey }}" placeholder="••••" maxlength="8" style="width:170px;margin-top:22px;padding:12px 14px;border:1.5px solid {{ pinBorder }};border-radius:11px;font:600 20px 'IBM Plex Mono',monospace;letter-spacing:.3em;text-align:center;color:#16181d;background:#fafaf8"/>
+    <sc-if value="{{ pinErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#dc2626;font-weight:600;margin-top:8px">Incorrect PIN — try again</div></sc-if>
+    <button onClick="{{ unlock }}" style="display:block;width:170px;margin:16px auto 0;padding:12px;border:none;border-radius:11px;background:#2f5fe0;font:700 13.5px Archivo,sans-serif;color:#fff;cursor:pointer">Unlock</button>
+    <a href="Dashboard.dc.html" style="display:inline-block;margin-top:16px;font-size:12.5px;color:#8b8f98">← Back to Dashboard</a>
+  </div>
+</main>
+</sc-if>
+
+<sc-if value="{{ unlocked }}" hint-placeholder-val="{{ false }}">
+<main style="max-width:1220px;margin:0 auto;padding:20px 22px 60px">
+  <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px">
+    <h1 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em">Data entry</h1>
+    <span style="font-size:11px;font-weight:600;color:#2f5fe0;background:#e7eefc;padding:3px 9px;border-radius:999px">Source: {{ sourceLabel }}</span>
+    <span style="font-size:12px;color:#8b8f98">{{ savedLabel }}</span>
+  </div>
+
+  <div style="border:1px solid rgba(47,95,224,.28);background:#f6f9ff;border-radius:12px;padding:14px 16px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px"><span style="width:9px;height:9px;border-radius:3px;background:#2f5fe0"></span>Google Sheet sync</span>
+      <span style="font-size:11.5px;color:#8b8f98">{{ syncMsg }}</span>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input value="{{ sheetUrl }}" onChange="{{ onSheetUrl }}" placeholder="Paste your Apps Script Web App URL…" style="width:320px;padding:8px 10px;border:1px solid rgba(0,0,0,.14);border-radius:8px;font:500 12px 'IBM Plex Mono',monospace;color:#16181d;background:#fff"/>
+        <button onClick="{{ pull }}" style="padding:8px 14px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;font:600 12px Archivo,sans-serif;color:#16181d;cursor:pointer">↓ Pull</button>
+        <button onClick="{{ push }}" style="padding:8px 14px;border:none;border-radius:8px;background:#2f5fe0;font:600 12px Archivo,sans-serif;color:#fff;cursor:pointer">↑ Push</button>
+      </div>
+    </div>
+    <details style="margin-top:11px">
+      <summary style="font-size:12px;color:#2f5fe0;cursor:pointer;font-weight:600">How to connect a Google Sheet (one-time setup)</summary>
+      <div style="font-size:12px;color:#5b6270;line-height:1.65;margin-top:9px">
+        <div>1. Create a Google Sheet with a tab named <strong>Data</strong>.</div>
+        <div>2. <strong>Extensions → Apps Script</strong>, paste the code below, then <strong>Deploy → New deployment → Web app</strong> (Execute as: Me · Who has access: Anyone).</div>
+        <div>3. Copy the Web app URL, paste it above. <strong>↑ Push</strong> sends data to the Sheet, <strong>↓ Pull</strong> loads it back on any device.</div>
+        <div style="margin-top:6px">Sheet <strong>Data</strong> — one row per employee-month (up to 12 rows per person, one for each month). The <strong>month</strong> column is 1-based: <strong>1 = January … 12 = December</strong>. Every department you type here appears on all pages automatically:</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8b8f98;margin:4px 0">id · name · nick · dept · role · joined · bday · month · late · abs · vac · per · sick · rev · target · deals</div>
+        <div>Sheet <strong>Departments</strong> (optional) — only sets each team's <strong>head</strong> name and <strong>color</strong>: name · head · color</div>
+        <pre style="background:#0e1017;color:#c4c8d2;border-radius:8px;padding:12px 14px;font-size:11px;line-height:1.5;overflow:auto;max-height:240px;margin:6px 0 0">const EMP = 'Data';
+const DEPT = 'Departments';
+const MN = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+
+function monthIndex(v) {
+  if (v === '' || v == null) return -1;
+  if (typeof v === 'number' || /^\d+$/.test(String(v).trim())) return parseInt(v, 10) - 1;
+  const k = String(v).trim().slice(0, 3).toLowerCase();
+  return (k in MN) ? MN[k] : -1;
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActive();
+  const tz = ss.getSpreadsheetTimeZone();
+  const fmt = v =&gt; (v instanceof Date) ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : v;
+  const rows = ss.getSheetByName(EMP).getDataRange().getValues(); rows.shift();
+  const map = {};
+  rows.forEach(r =&gt; {
+    const [id,name,nick,dept,role,joined,bday,mRaw,late,abs,vac,per,sick,rev,target,deals] = r;
+    if (!id) return;
+    const mi = monthIndex(mRaw);
+    if (mi &lt; 0 || mi &gt; 11) return;
+    if (!map[id]) map[id] = {id,name,nick,dept,role,joined:fmt(joined),bday:fmt(bday),m:[],sales:null};
+    map[id].m[mi] = {late:Number(late)||0,abs:Number(abs)||0,vac:Number(vac)||0,per:Number(per)||0,sick:Number(sick)||0};
+    if (dept === 'Sales') { if (!map[id].sales) map[id].sales = []; map[id].sales[mi] = {rev:Number(rev)||0,target:Number(target)||0,deals:Number(deals)||0}; }
+  });
+  let depts = [];
+  const ds = ss.getSheetByName(DEPT);
+  if (ds) { const d = ds.getDataRange().getValues(); d.shift(); depts = d.filter(r => r[0]).map(r => ({name:r[0],head:r[1],color:r[2]})); }
+  return ContentService.createTextOutput(JSON.stringify({employees:Object.values(map),depts}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(EMP); sh.clear();
+  const out = [['id','name','nick','dept','role','joined','bday','month','late','abs','vac','per','sick','rev','target','deals']];
+  (data.employees||[]).forEach(emp => (emp.m||[]).forEach((r,mi) => {
+    const s = (emp.sales && emp.sales[mi]) || {};
+    out.push([emp.id,emp.name,emp.nick,emp.dept,emp.role,emp.joined,emp.bday,mi+1,r.late,r.abs,r.vac,r.per,r.sick,s.rev||'',s.target||'',s.deals||'']);
+  }));
+  sh.getRange(1,1,out.length,out[0].length).setValues(out);
+  let ds = ss.getSheetByName(DEPT); if (!ds) ds = ss.insertSheet(DEPT); ds.clear();
+  const dout = [['name','head','color']];
+  (data.depts||[]).forEach(d => dout.push([d.name,d.head,d.color]));
+  ds.getRange(1,1,dout.length,dout[0].length).setValues(dout);
+  return ContentService.createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        <div style="margin-top:7px;font-size:11px;color:#a9adb5">Att % and Bal are recomputed automatically, so they aren't stored. Pull/Push run on your hosted copy (blocked inside this preview sandbox). <strong>After editing this script you must redeploy:</strong> Deploy → Manage deployments → Edit (pencil) → Version: <strong>New version</strong> → Deploy, then press ↓ Pull again. The <strong>month</strong> column is 1-based — <strong>1 = Jan, 2 = Feb … 12 = Dec</strong> (month names Jan…Dec also work); dates are read in the sheet's timezone so they no longer shift a day.</div>
+      </div>
+    </details>
+  </div>
+
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:12px 16px;margin-bottom:14px;background:#fff">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:13px;font-weight:700">Departments</span><span style="font-size:11px;color:#a9adb5">Rename, set head, tap the dot for colour, remove empty ones</span><button onClick="{{ addDept }}" style="margin-left:auto;padding:7px 13px;border:1px solid rgba(0,0,0,.16);border-radius:8px;background:#fff;font:600 12px Archivo,sans-serif;color:#16181d;cursor:pointer">+ Add department</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <sc-for list="{{ deptRows }}" as="d" hint-placeholder-count="6">
+      <div style="display:flex;align-items:center;gap:6px;border:1px solid rgba(0,0,0,.1);border-radius:9px;padding:5px 6px 5px 8px;background:#fafafa">
+        <button onClick="{{ d.cycle }}" title="Change colour" style="width:14px;height:14px;border-radius:4px;background:{{ d.color }};border:none;cursor:pointer;flex:none"></button>
+        <input value="{{ d.name }}" onChange="{{ d.onName }}" style="width:92px;padding:5px 6px;border:1px solid rgba(0,0,0,.1);border-radius:6px;font:600 12px Archivo,sans-serif;color:#16181d;background:#fff"/>
+        <input value="{{ d.head }}" onChange="{{ d.onHead }}" placeholder="Head" style="width:94px;padding:5px 6px;border:1px solid rgba(0,0,0,.1);border-radius:6px;font:500 11.5px Archivo,sans-serif;color:#5b6270;background:#fff"/>
+        <span class="num" style="font-size:10.5px;color:#a9adb5" title="employees">{{ d.count }}</span>
+        <button onClick="{{ d.remove }}" style="width:22px;height:22px;border:1px solid rgba(0,0,0,.12);border-radius:6px;background:#fff;color:#c04a3f;cursor:pointer;font-size:13px;line-height:1;flex:none">×</button>
+      </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow-x:auto;background:#fff">
+    <div style="display:grid;grid-template-columns:140px 82px 104px 96px 130px 130px 54px 42px 42px 44px 44px 44px 48px 86px 86px 52px 28px;gap:7px;padding:11px 14px;min-width:1400px;background:#f7f7f5;border-bottom:1px solid rgba(0,0,0,.08);font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#9a9ea6;text-transform:uppercase">
+      <div>Employee</div><div>Nickname</div><div>Department</div><div>Role</div><div title="Used for probation alert">Joined</div><div title="Shown on birthday dashboard">Birthday</div><div style="text-align:right" title="Auto from Absent">Att %ᴬ</div><div style="text-align:right">Late</div><div style="text-align:right">Abs</div><div style="text-align:right">Vac</div><div style="text-align:right">Pers</div><div style="text-align:right">Sick</div><div style="text-align:right" title="Auto: entitlement − leave">Balᴬ</div><div style="text-align:right">Sales ฿</div><div style="text-align:right">Target ฿</div><div style="text-align:right">Deals</div><div></div>
+    </div>
+    <div style="max-height:460px;overflow:auto;min-width:1400px">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+      <div style="display:grid;grid-template-columns:140px 82px 104px 96px 130px 130px 54px 42px 42px 44px 44px 44px 48px 86px 86px 52px 28px;gap:7px;padding:7px 14px;border-bottom:1px solid rgba(0,0,0,.05);align-items:center">
+        <input value="{{ r.name }}" onChange="{{ r.onName }}" style="width:100%;padding:6px 8px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px Archivo,sans-serif;color:#16181d;background:#fff"/>
+        <input value="{{ r.nick }}" onChange="{{ r.onNick }}" placeholder="—" style="width:100%;padding:6px 8px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px Archivo,sans-serif;color:#5b6270;background:#fff"/>
+        <select value="{{ r.dept }}" onChange="{{ r.onDept }}" style="width:100%;padding:6px 6px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px Archivo,sans-serif;color:#16181d;background:#fff"><sc-for list="{{ deptOptions }}" as="o" hint-placeholder-count="6"><option value="{{ o.name }}">{{ o.name }}</option></sc-for></select>
+        <input value="{{ r.role }}" onChange="{{ r.onRole }}" style="width:100%;padding:6px 8px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px Archivo,sans-serif;color:#5b6270;background:#fff"/>
+        <input type="date" value="{{ r.joinedIn }}" onChange="{{ r.onJoined }}" style="width:100%;padding:6px 6px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 10.5px 'IBM Plex Mono',monospace;color:#5b6270;background:#fff"/>
+        <input type="date" value="{{ r.bdayIn }}" onChange="{{ r.onBday }}" style="width:100%;padding:6px 6px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 10.5px 'IBM Plex Mono',monospace;color:#5b6270;background:#fff"/>
+        <div title="Auto" style="padding:6px 6px;border:1px solid rgba(0,0,0,.05);border-radius:7px;font:600 12px 'IBM Plex Mono',monospace;color:#5b6270;background:#f0f3fb;text-align:right">{{ r.att }}</div>
+        <input type="number" value="{{ r.late }}" onChange="{{ r.onLate }}" style="width:100%;padding:6px 5px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/>
+        <input type="number" value="{{ r.abs }}" onChange="{{ r.onAbs }}" style="width:100%;padding:6px 5px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/>
+        <input type="number" value="{{ r.vac }}" onChange="{{ r.onVac }}" style="width:100%;padding:6px 4px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/>
+        <input type="number" value="{{ r.per }}" onChange="{{ r.onPer }}" style="width:100%;padding:6px 4px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/>
+        <input type="number" value="{{ r.sick }}" onChange="{{ r.onSick }}" style="width:100%;padding:6px 4px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/>
+        <div title="Auto" style="padding:6px 6px;border:1px solid rgba(0,0,0,.05);border-radius:7px;font:600 12px 'IBM Plex Mono',monospace;color:#5b6270;background:#f0f3fb;text-align:right">{{ r.bal }}</div>
+        <sc-if value="{{ r.isSales }}" hint-placeholder-val="{{ true }}"><input type="number" value="{{ r.rev }}" onChange="{{ r.onRev }}" style="width:100%;padding:6px 5px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 11px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/></sc-if>
+        <sc-if value="{{ r.notSales }}" hint-placeholder-val="{{ false }}"><div style="text-align:right;color:#c9c6c0;font:500 12px 'IBM Plex Mono',monospace">—</div></sc-if>
+        <sc-if value="{{ r.isSales }}" hint-placeholder-val="{{ true }}"><input type="number" value="{{ r.target }}" onChange="{{ r.onTarget }}" style="width:100%;padding:6px 5px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 11px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/></sc-if>
+        <sc-if value="{{ r.notSales }}" hint-placeholder-val="{{ false }}"><div style="text-align:right;color:#c9c6c0;font:500 12px 'IBM Plex Mono',monospace">—</div></sc-if>
+        <sc-if value="{{ r.isSales }}" hint-placeholder-val="{{ true }}"><input type="number" value="{{ r.deals }}" onChange="{{ r.onDeals }}" style="width:100%;padding:6px 5px;border:1px solid rgba(0,0,0,.12);border-radius:7px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;background:#fff"/></sc-if>
+        <sc-if value="{{ r.notSales }}" hint-placeholder-val="{{ false }}"><div style="text-align:right;color:#c9c6c0;font:500 12px 'IBM Plex Mono',monospace">—</div></sc-if>
+        <button onClick="{{ r.remove }}" style="width:26px;height:26px;border:1px solid rgba(0,0,0,.12);border-radius:7px;background:#fff;color:#c04a3f;cursor:pointer;font-size:14px;line-height:1">×</button>
+      </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+    <div style="font-size:12px;color:#8b8f98">{{ count }} employees · {{ syncedPages }}</div>
+    <div style="font-size:11.5px;color:#a9adb5">ᴬ Att % &amp; Bal auto-calc (22 working days · 10 leave days/yr). Enter Absent / Late / Vac / Pers / Sick only. Press <strong>Save</strong> to publish to all pages.</div>
+  </div>
+</main>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  PIN = '2468';
+  state = { draft:null, m:5, sheetUrl:'', syncMsg:'', ready:false, unlocked:false, pin:'', pinErr:false };
+  componentDidMount(){ this._boot(); }
+  _boot(){ if(window.AMData){ let u='',un=false; try{ u=localStorage.getItem('pulsehr_sheet_url')||''; un=sessionStorage.getItem('pulsehr_de_unlocked')==='1'; }catch(e){} this.setState({ready:true, draft:window.AMData.clone(window.AMData.load()), m:window.AMData.getMonth(), sheetUrl:u, unlocked:un }); } else { setTimeout(()=>this._boot(),30); } }
+  tryUnlock(){ if((this.state.pin||'')===this.PIN){ try{ sessionStorage.setItem('pulsehr_de_unlocked','1'); }catch(e){} this.setState({unlocked:true, pinErr:false, pin:''}); } else { this.setState({pinErr:true}); } }
+  lockNow(){ try{ sessionStorage.setItem('pulsehr_de_unlocked','0'); }catch(e){} this.setState({unlocked:false, pin:''}); }
+  A(){ return window.AMData; }
+  ensureDraft(){ return this.A().clone(this.state.draft||this.A().load()); }
+  num(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
+  setMonth(i){ this.A().setMonth(i); this.setState({m:i}); }
+  setEmpField(i,k,v){ const d=this.ensureDraft(); d.employees[i][k]=v; this.setState({draft:d}); }
+  setMonthField(i,k,v){ const d=this.ensureDraft(); const mo=this.state.m; if(!d.employees[i].m[mo])d.employees[i].m[mo]={late:0,abs:0,vac:0,per:0,sick:0}; d.employees[i].m[mo][k]=v; this.setState({draft:d}); }
+  setSalesField(i,k,v){ const d=this.ensureDraft(); const mo=this.state.m; if(!d.employees[i].sales)return; if(!d.employees[i].sales[mo])d.employees[i].sales[mo]={rev:0,target:2000000,deals:0}; d.employees[i].sales[mo][k]=v; this.setState({draft:d}); }
+  setDept(i,name){ const d=this.ensureDraft(); d.employees[i].dept=name; if(name==='Sales'&&!d.employees[i].sales)d.employees[i].sales=Array.from({length:this.A().NMONTHS},()=>({rev:0,target:2000000,deals:0})); if(name!=='Sales')d.employees[i].sales=null; this.setState({draft:d}); }
+  addEmp(){ const d=this.ensureDraft(); const id=d.employees.reduce((mx,e)=>Math.max(mx,e.id),0)+1; const dep=(d.depts&&d.depts[0]?d.depts[0].name:'Sales'); const N=this.A().NMONTHS; d.employees.push({id,name:'New employee',nick:'',dept:dep,role:'',joined:'',m:Array.from({length:N},()=>({late:0,abs:0,vac:0,per:0,sick:0})),sales:dep==='Sales'?Array.from({length:N},()=>({rev:0,target:2000000,deals:0})):null}); this.setState({draft:d}); }
+  removeEmp(i){ const d=this.ensureDraft(); d.employees.splice(i,1); this.setState({draft:d}); }
+  addDept(){ const d=this.ensureDraft(); if(!d.depts)d.depts=this.A().DMETA.map(x=>({...x})); const used=d.depts.map(x=>x.color); const color=this.A().PALETTE.find(c=>!used.includes(c))||this.A().PALETTE[d.depts.length%this.A().PALETTE.length]; d.depts.push({name:'New dept',head:'',color}); this.setState({draft:d}); }
+  removeDept(di){ const d=this.ensureDraft(); const nm=d.depts[di].name; if(d.employees.some(e=>e.dept===nm)){ this.setState({syncMsg:'Cannot remove '+nm+' — it still has employees'}); return; } d.depts.splice(di,1); this.setState({draft:d}); }
+  setDeptField(di,k,v){ const d=this.ensureDraft(); const old=d.depts[di].name; d.depts[di][k]=v; if(k==='name')d.employees.forEach(e=>{ if(e.dept===old)e.dept=v; }); this.setState({draft:d}); }
+  cycleDeptColor(di){ const d=this.ensureDraft(); const P=this.A().PALETTE; const idx=P.indexOf(d.depts[di].color); d.depts[di].color=P[(idx+1)%P.length]; this.setState({draft:d}); }
+  saveDraft(){ this.A().save(this.state.draft); this.setState({syncMsg:'Saved ✓ — all pages updated '+new Date().toLocaleTimeString()}); }
+  resetSample(){ try{ localStorage.removeItem('pulsehr_data'); }catch(e){} this.setState({draft:this.A().clone(this.A().generateSample()),syncMsg:'Reset to sample (press Save to keep)'}); }
+  setSheetUrl(v){ try{ localStorage.setItem('pulsehr_sheet_url',v); }catch(e){} this.setState({sheetUrl:v}); }
+  async pullFromSheet(){ const url=this.state.sheetUrl; if(!url){ this.setState({syncMsg:'Enter your Web App URL first'}); return; } this.setState({syncMsg:'Pulling…'}); try{ const res=await fetch(url); const data=await res.json(); if(!data||!Array.isArray(data.employees)) throw new Error('bad'); const ds=this.A().normalize({employees:data.employees,depts:data.depts}); this.A().save(ds); this.setState({draft:this.A().clone(ds),syncMsg:'Pulled '+ds.employees.length+' employees ✓'}); }catch(e){ this.setState({syncMsg:'Could not reach the Sheet from this preview — works on your hosted copy.'}); } }
+  async pushToSheet(){ const url=this.state.sheetUrl; if(!url){ this.setState({syncMsg:'Enter your Web App URL first'}); return; } this.setState({syncMsg:'Pushing…'}); try{ await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(this.state.draft)}); this.setState({syncMsg:'Pushed to Sheet ✓ '+new Date().toLocaleTimeString()}); }catch(e){ this.setState({syncMsg:'Push blocked in preview — works on your hosted copy.'}); } }
+  renderVals(){
+    const A=window.AMData; if(!A) return {};
+    const d=this.state.draft||A.load(); const mo=this.state.m;
+    const depts=(d.depts&&d.depts.length)?d.depts:A.DMETA;
+    const rows=d.employees.map((e,i)=>{ const r=(e.m&&e.m[mo])||{late:'',abs:'',vac:'',per:'',sick:''}; const s=(e.sales&&e.sales[mo])||null;
+      return { i, name:e.name, nick:e.nick||'', dept:e.dept, role:e.role, isSales:e.dept==='Sales', notSales:e.dept!=='Sales',
+        joinedIn:(function(){ const d=A.parseJoinedDate(e.joined); return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):''; })(),
+        bdayIn:(function(){ const d=A.parseJoinedDate(e.bday); return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):''; })(),
+        att:A.attOf(r), bal:A.balOf(e,mo), late:r.late, abs:r.abs, vac:r.vac, per:r.per, sick:r.sick, rev:s?s.rev:0, target:s?s.target:0, deals:s?s.deals:0,
+        onName:(ev)=>this.setEmpField(i,'name',ev.target.value), onNick:(ev)=>this.setEmpField(i,'nick',ev.target.value), onRole:(ev)=>this.setEmpField(i,'role',ev.target.value), onDept:(ev)=>this.setDept(i,ev.target.value), onJoined:(ev)=>this.setEmpField(i,'joined',ev.target.value), onBday:(ev)=>this.setEmpField(i,'bday',ev.target.value),
+        onLate:(ev)=>this.setMonthField(i,'late',this.num(ev.target.value)), onAbs:(ev)=>this.setMonthField(i,'abs',this.num(ev.target.value)),
+        onVac:(ev)=>this.setMonthField(i,'vac',this.num(ev.target.value)), onPer:(ev)=>this.setMonthField(i,'per',this.num(ev.target.value)), onSick:(ev)=>this.setMonthField(i,'sick',this.num(ev.target.value)),
+        onRev:(ev)=>this.setSalesField(i,'rev',this.num(ev.target.value)), onTarget:(ev)=>this.setSalesField(i,'target',this.num(ev.target.value)), onDeals:(ev)=>this.setSalesField(i,'deals',this.num(ev.target.value)),
+        remove:()=>this.removeEmp(i) };
+    });
+    const deptRows=depts.map((dp,di)=>({ name:dp.name, head:dp.head||'', color:dp.color, count:d.employees.filter(e=>e.dept===dp.name).length,
+      onName:(ev)=>this.setDeptField(di,'name',ev.target.value), onHead:(ev)=>this.setDeptField(di,'head',ev.target.value), cycle:()=>this.cycleDeptColor(di), remove:()=>this.removeDept(di) }));
+    const saved=A.isSaved();
+    return {
+      unlocked:this.state.unlocked, locked:!this.state.unlocked,
+      pin:this.state.pin, pinErr:this.state.pinErr, pinBorder:this.state.pinErr?'#dc2626':'rgba(0,0,0,.16)',
+      onPin:(e)=>this.setState({pin:e.target.value,pinErr:false}),
+      onPinKey:(e)=>{ if(e.key==='Enter') this.tryUnlock(); },
+      unlock:()=>this.tryUnlock(), lock:()=>this.lockNow(),
+      monthIdx:mo, months:A.MONTHS.map((label,i)=>({i,label})), onMonth:(e)=>this.setMonth(+e.target.value),
+      rows, deptRows, deptOptions:depts.map(x=>({name:x.name})), count:d.employees.length,
+      add:()=>this.addEmp(), reset:()=>this.resetSample(), save:()=>this.saveDraft(), addDept:()=>this.addDept(),
+      sheetUrl:this.state.sheetUrl||'', syncMsg:this.state.syncMsg||'Not connected — data stays in this browser only',
+      onSheetUrl:(e)=>this.setSheetUrl(e.target.value), pull:()=>this.pullFromSheet(), push:()=>this.pushToSheet(),
+      sourceLabel: this.state.sheetUrl?'Google Sheet':(saved?'Manual entry · this browser':'Sample data'),
+      savedLabel: saved?'Saved data is live on every page':'Sample data — press Save to publish',
+      syncedPages:'Feeds: Dashboard · Attendance · Profile'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="am-data.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f1f0ec;font-family:Archivo,system-ui,sans-serif;color:#16181d}
+  a{text-decoration:none}
+  .num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  input,select,button{font-family:Archivo,sans-serif}
+</style>
+</helmet>
+
+<header style="height:60px;background:#fff;border-bottom:1px solid rgba(0,0,0,.09);display:flex;align-items:center;gap:22px;padding:0 26px;position:sticky;top:0;z-index:10">
+  <img src="assets/am-logo.png" alt="ActiveMedia" style="height:24px;width:auto;display:block"/>
+  <nav style="display:flex;gap:2px">
+    <a href="Dashboard.dc.html" style="padding:8px 13px;border-radius:8px;font:600 13px Archivo,sans-serif;color:#16181d;background:#f1f0ec">Dashboard</a>
+    <a href="Attendance.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Team Report</a>
+    <a href="Profile.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Employee Profile</a>
+    <a href="DataEntry.dc.html" style="padding:8px 13px;border-radius:8px;font:500 13px Archivo,sans-serif;color:#6b7280">Data Entry</a>
+  </nav>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:9px">
+    <span style="font-size:12px;color:#8b8f98;font-weight:500">Month</span>
+    <select value="{{ m }}" onChange="{{ onMonth }}" style="padding:8px 12px;border:1px solid rgba(0,0,0,.14);border-radius:9px;font-size:12.5px;font-weight:600;color:#16181d;background:#fff">
+      <sc-for list="{{ months }}" as="o" hint-placeholder-count="6"><option value="{{ o.i }}">{{ o.label }}</option></sc-for>
+    </select>
+  </div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:26px 26px 60px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px">
+    <div><h1 style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em">Organization overview</h1><div style="font-size:13px;color:#8b8f98;margin-top:2px">{{ month }} · {{ emp }} employees</div></div>
+  </div>
+
+  <sc-if value="{{ hasProbation }}" hint-placeholder-val="{{ false }}">
+  <div style="border:1px solid rgba(217,119,6,.3);background:linear-gradient(180deg,#fffaf1,#fff);border-radius:14px;padding:16px 18px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <span style="width:26px;height:26px;border-radius:8px;background:#fdf3e7;color:#d97706;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none">◔</span>
+      <div style="font-size:14px;font-weight:700">Probation watch</div>
+      <span style="font-size:11.5px;font-weight:600;color:#d97706;background:#fdf3e7;padding:3px 9px;border-radius:999px">{{ probationCount }}</span>
+      <span style="font-size:12px;color:#8b8f98;margin-left:2px">Approaching their 3-month probation review · evaluated as of today, {{ todayLabel }}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">
+      <sc-for list="{{ probation }}" as="p" hint-placeholder-count="2">
+      <div onClick="{{ p.open }}" style="display:flex;align-items:center;gap:11px;border:1px solid {{ p.borderColor }};border-radius:11px;padding:11px 13px;background:#fff;cursor:pointer">
+        <div style="width:36px;height:36px;border-radius:10px;background:{{ p.color }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">{{ p.initials }}</div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }} <span style="color:#a9adb5;font-weight:500">· {{ p.dept }}</span></div>
+          <div style="font-size:11px;color:#8b8f98;margin-top:1px">Joined {{ p.joined }} · {{ p.note }}</div>
+        </div>
+        <span style="font-size:10.5px;font-weight:700;color:{{ p.badgeColor }};background:{{ p.badgeBg }};padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none">{{ p.badge }}</span>
+      </div>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px">
+    <sc-for list="{{ kpiCards }}" as="c" hint-placeholder-count="6">
+    <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;padding:15px 16px;background:#fff">
+      <div style="font-size:11px;font-weight:600;color:#8b8f98">{{ c.k }}</div>
+      <div style="display:flex;align-items:baseline;gap:5px;margin-top:8px"><span class="num" style="font-size:26px;font-weight:600;letter-spacing:-.02em">{{ c.value }}</span><span class="num" style="font-size:13px;color:#8b8f98">{{ c.unit }}</span></div>
+      <div style="font-size:11px;margin-top:5px;font-weight:600;color:{{ c.deltaColor }}">{{ c.sub }}</div>
+    </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;margin-top:16px">
+    <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;padding:18px 20px;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13.5px;font-weight:700">Attendance rate trend</div><div style="font-size:11px;color:#a9adb5;font-weight:500">Jan – Dec 2026</div></div>
+      <svg viewBox="0 0 620 190" style="width:100%;height:210px;margin-top:6px;overflow:visible">
+        <line x1="26" y1="52" x2="594" y2="52" stroke="rgba(0,0,0,.06)"/>
+        <line x1="26" y1="110" x2="594" y2="110" stroke="rgba(0,0,0,.06)"/>
+        <defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5fe0" stop-opacity=".18"/><stop offset="1" stop-color="#2f5fe0" stop-opacity="0"/></linearGradient></defs>
+        <path d="{{ trend.area }}" fill="url(#gD)"/>
+        <path d="{{ trend.line }}" fill="none" stroke="#2f5fe0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <sc-for list="{{ trend.pts }}" as="p" hint-placeholder-count="6">
+          <circle cx="{{ p.x }}" cy="{{ p.y }}" r="3.5" fill="#fff" stroke="#2f5fe0" stroke-width="2"/>
+          <text x="{{ p.x }}" y="182" text-anchor="middle" font-size="10.5" fill="#a9adb5" font-family="IBM Plex Mono">{{ p.label }}</text>
+          <sc-if value="{{ p.sel }}" hint-placeholder-val="{{ false }}"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="6" fill="none" stroke="#2f5fe0" stroke-width="2" opacity=".4"/><text x="{{ p.x }}" y="{{ p.labelY }}" text-anchor="middle" font-size="12" font-weight="700" fill="#16181d" font-family="IBM Plex Mono">{{ p.val }}%</text></sc-if>
+        </sc-for>
+      </svg>
+    </div>
+    <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;padding:18px 20px;background:#fff">
+      <div style="font-size:13.5px;font-weight:700">Headcount by dept</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+        <svg viewBox="0 0 140 140" style="width:120px;height:120px;flex:none">
+          <g transform="rotate(-90 70 70)"><sc-for list="{{ donut }}" as="s" hint-placeholder-count="6"><circle cx="70" cy="70" r="52" fill="none" stroke="{{ s.color }}" stroke-width="15" stroke-dasharray="{{ s.dash }}" stroke-dashoffset="{{ s.offset }}"/></sc-for></g>
+          <text x="70" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="#16181d" font-family="IBM Plex Mono">{{ emp }}</text>
+          <text x="70" y="83" text-anchor="middle" font-size="10" fill="#9a9ea6" font-family="Archivo">employees</text>
+        </svg>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <sc-for list="{{ donut }}" as="s" hint-placeholder-count="6"><div style="display:flex;align-items:center;gap:7px;font-size:11.5px"><span style="width:9px;height:9px;border-radius:2px;background:{{ s.color }}"></span><span style="color:#5b6270;font-weight:500">{{ s.name }}</span><span class="num" style="margin-left:auto;font-weight:600">{{ s.count }}</span></div></sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;padding:16px 18px;margin-top:16px;background:#fff">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <span style="width:26px;height:26px;border-radius:8px;background:#fdeef4;color:#db2777;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none">🎂</span>
+      <div style="font-size:14px;font-weight:700">Birthdays in {{ bMonthName }}</div>
+      <span style="font-size:11.5px;font-weight:600;color:#db2777;background:#fdeef4;padding:3px 9px;border-radius:999px">{{ bdayCount }}</span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+        <button onClick="{{ bPrev }}" style="width:28px;height:28px;border:1px solid rgba(0,0,0,.14);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:#5b6270;line-height:1">‹</button>
+        <select value="{{ bMonth }}" onChange="{{ onBMonth }}" style="padding:7px 11px;border:1px solid rgba(0,0,0,.14);border-radius:8px;font-size:12.5px;font-weight:600;color:#16181d;background:#fff">
+          <sc-for list="{{ allMonths }}" as="o" hint-placeholder-count="12"><option value="{{ o.i }}">{{ o.label }}</option></sc-for>
+        </select>
+        <button onClick="{{ bNext }}" style="width:28px;height:28px;border:1px solid rgba(0,0,0,.14);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;color:#5b6270;line-height:1">›</button>
+      </div>
+    </div>
+    <sc-if value="{{ hasBdays }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
+      <sc-for list="{{ birthdays }}" as="b" hint-placeholder-count="4">
+      <div onClick="{{ b.open }}" style="display:flex;align-items:center;gap:11px;border:1px solid {{ b.border }};border-radius:11px;padding:10px 13px;background:{{ b.bg }};cursor:pointer">
+        <div style="width:36px;height:36px;border-radius:10px;background:{{ b.color }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">{{ b.initials }}</div>
+        <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.name }}</div><div style="font-size:11px;color:#8b8f98;margin-top:1px">{{ b.dept }}</div></div>
+        <div style="text-align:right;flex:none"><div class="num" style="font-size:15px;font-weight:700;color:{{ b.dateColor }}">{{ b.day }}</div><div style="font-size:9.5px;color:#a9adb5;text-transform:uppercase;letter-spacing:.04em">{{ b.monShort }}</div></div>
+      </div>
+      </sc-for>
+    </div>
+    </sc-if>
+    <sc-if value="{{ noBdays }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12.5px;color:#a9adb5;padding:6px 2px">No birthdays in {{ bMonthName }}.</div>
+    </sc-if>
+  </div>
+
+  <div style="border:1px solid rgba(0,0,0,.08);border-radius:13px;margin-top:16px;overflow:hidden;background:#fff">
+    <div style="display:grid;grid-template-columns:1.6fr .7fr .7fr .7fr .7fr 1.4fr;padding:11px 18px;background:#f7f7f5;border-bottom:1px solid rgba(0,0,0,.07);font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#9a9ea6;text-transform:uppercase">
+      <div>Department</div><div style="text-align:right">Attend.</div><div style="text-align:right">Late</div><div style="text-align:right">Absent</div><div style="text-align:right">Leave</div><div style="padding-left:20px">Status</div>
+    </div>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+    <div style="display:grid;grid-template-columns:1.6fr .7fr .7fr .7fr .7fr 1.4fr;padding:12px 18px;border-bottom:1px solid rgba(0,0,0,.05);align-items:center;background:{{ r.rowBg }}">
+      <div style="display:flex;align-items:center;gap:9px"><span style="width:9px;height:9px;border-radius:3px;background:{{ r.color }}"></span><div><div style="font-size:13px;font-weight:600">{{ r.name }}</div><div style="font-size:10.5px;color:#a9adb5">{{ r.head }} · {{ r.count }} staff</div></div></div>
+      <div class="num" style="text-align:right;font-size:13px;font-weight:600">{{ r.att }}%</div>
+      <div class="num" style="text-align:right;font-size:13px;color:#5b6270">{{ r.late }}</div>
+      <div class="num" style="text-align:right;font-size:13px;color:#5b6270">{{ r.abs }}</div>
+      <div class="num" style="text-align:right;font-size:13px;color:#5b6270">{{ r.lv }}</div>
+      <div style="padding-left:20px"><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:{{ r.statusColor }}"><span style="width:7px;height:7px;border-radius:50%;background:{{ r.statusColor }}"></span>{{ r.statusLabel }}</span></div>
+    </div>
+    </sc-for>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { m: 5, bMonth: new Date().getMonth(), ready:false };
+  componentDidMount(){ this._boot(); }
+  _boot(){ if(window.AMData){ this.setState({ready:true, m:window.AMData.getMonth()}); } else { setTimeout(()=>this._boot(),30); } }
+  setBMonth(i){ this.setState({bMonth:((i%12)+12)%12}); }
+  setMonth(i){ window.AMData.setMonth(i); this.setState({m:i}); }
+  openEmp(id){ window.AMData.setEmp(id); window.location.href='Profile.dc.html'; }
+  renderVals(){
+    const A=window.AMData; if(!A) return {};
+    const ds=A.load(), m=this.state.m;
+    const kpi=A.kpiFor(ds,m), prev=m>0?A.kpiFor(ds,m-1).att:kpi.att, dlt=+(kpi.att-prev).toFixed(1), up=dlt>=0;
+    const der=A.derive(ds), depts=der.depts, orgTrend=der.orgTrend;
+    const rows=depts.map(d=>{const st=A.statusOf(d.att[m]);const pct=Math.max(4,Math.min(100,(d.att[m]-85)/15*100));
+      return {name:d.name,head:d.head,count:d.count,color:d.color,att:d.att[m].toFixed(1),late:d.late[m],abs:d.abs[m],lv:d.lv[m],
+        statusColor:A.sColor(st),statusLabel:A.sLabel(st),attPct:pct.toFixed(1)+'%',rowBg:st==='issue'?'#fdf6f5':'transparent'};});
+    const C=2*Math.PI*52; let acc=0;
+    const donut=rows.map(r=>{const f=kpi.emp?r.count/kpi.emp:0;const s={color:r.color,name:r.name,count:r.count,dash:(f*C).toFixed(1)+' '+C.toFixed(1),offset:(-acc*C).toFixed(1)};acc+=f;return s;});
+    const today=new Date();
+    const rank={due:0,near:1,early:2};
+    const probation=ds.employees.map(e=>({e,info:A.probationInfo(e.joined,today)}))
+      .filter(x=>x.info.state==='due'||x.info.state==='near'||x.info.state==='early')
+      .sort((a,b)=>(rank[a.info.state]-rank[b.info.state])||(a.info.daysLeft-b.info.daysLeft))
+      .map(x=>{const st=x.info.state;
+        const badge=st==='due'?'Review due':st==='near'?'Near passing':'In probation';
+        const badgeColor=st==='due'?A.sColor('issue'):st==='near'?A.sColor('good'):A.sColor('watch');
+        const badgeBg=st==='due'?A.sBg('issue'):st==='near'?A.sBg('good'):A.sBg('watch');
+        const note=st==='due'?(x.info.overdue===0?'probation ends today — decision needed':'ended '+x.info.overdue+'d ago — decision needed')
+          :st==='near'?(x.info.daysLeft+' days left · ends '+x.info.endLabel)
+          :('ends '+x.info.endLabel+' · '+x.info.daysLeft+' days left');
+        return {name:x.e.name+(x.e.nick?' ('+x.e.nick+')':''), dept:x.e.dept, color:A.deptColor(ds,x.e.dept), initials:A.initials(x.e.name),
+          joined:A.formatJoined(x.e.joined), badge, badgeColor, badgeBg,
+          borderColor:st==='due'?'rgba(220,38,38,.35)':st==='near'?'rgba(22,163,74,.35)':'rgba(0,0,0,.08)',
+          note, open:()=>this.openEmp(x.e.id)};});
+    const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const bMonth=this.state.bMonth, refYear=today.getFullYear();
+    const bdayList=A.birthdaysInMonth(ds,bMonth,refYear).map(x=>{const e=ds.employees.find(y=>y.id===x.id);const isToday=(bMonth===today.getMonth()&&x.day===today.getDate());
+      return {name:e.name+(e.nick?' ('+e.nick+')':''), dept:e.dept, color:A.deptColor(ds,e.dept), initials:A.initials(e.name),
+        day:x.day, monShort:MONS[bMonth], age:x.age,
+        dateColor:isToday?'#db2777':'#16181d', border:isToday?'rgba(219,39,119,.4)':'rgba(0,0,0,.08)', bg:isToday?'#fdeef4':'#fff',
+        open:()=>this.openEmp(e.id)};});
+    return {
+      hasProbation:probation.length>0, probation, probationCount:probation.length, todayLabel:A.formatDate(today),
+      bMonth, bMonthName:MON[bMonth], bdayCount:bdayList.length, birthdays:bdayList, hasBdays:bdayList.length>0, noBdays:bdayList.length===0,
+      allMonths:MON.map((label,i)=>({i,label})), onBMonth:(e)=>this.setBMonth(+e.target.value), bPrev:()=>this.setBMonth(bMonth-1), bNext:()=>this.setBMonth(bMonth+1),
+      m, month:A.MONTHS[m], months:A.MONTHS.map((label,i)=>({i,label})), onMonth:(e)=>this.setMonth(+e.target.value),
+      emp:kpi.emp,
+      kpiCards:[
+        {k:'Attendance rate',value:kpi.att,unit:'%',sub:(up?'+':'')+dlt+' vs last mo',deltaColor:up?A.sColor('good'):A.sColor('issue')},
+        {k:'Headcount',value:kpi.emp,unit:'',sub:depts.length+' departments',deltaColor:'#a9adb5'},
+        {k:'Late arrivals',value:kpi.late,unit:'',sub:'incidents',deltaColor:'#a9adb5'},
+        {k:'Absent days',value:kpi.abs,unit:'',sub:'unplanned',deltaColor:'#a9adb5'},
+        {k:'Leave days',value:kpi.lv,unit:'',sub:'taken',deltaColor:'#a9adb5'},
+        {k:'Avg leave bal.',value:kpi.bal,unit:' d',sub:'per person',deltaColor:'#a9adb5'} ],
+      rows, donut, trend:A.trendGeo(orgTrend,620,190,26,m)
+    };
+  }
+}
+</script>
+</body>
+</html>
